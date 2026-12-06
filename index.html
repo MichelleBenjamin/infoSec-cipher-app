@@ -1,1 +1,50 @@
-<h1>Hello</h1>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>InfoSec Cipher App</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main>
+    <h1>Cipher Building App</h1>
+    <p class="sub">Group: Michelle · Malaika · Faiza · Muskan · Mishal</p>
+
+    <label>Plaintext / Ciphertext
+      <textarea id="inputText" rows="4" placeholder="Type your message here..."></textarea>
+    </label>
+
+    <label>Select Algorithm
+      <select id="algorithm">
+        <option value="caesar">Caesar Cipher — Michelle</option>
+        <option value="columnar">Columnar Transposition — Malaika</option>
+        <option value="hill">Hill Cipher — Faiza</option>
+        <option value="otp">One-Time Pad — Muskan</option>
+        <option value="playfair">Playfair Cipher — Mishal</option>
+      </select>
+    </label>
+
+    <label>Key
+      <input id="key" type="text" placeholder="Enter secret key" />
+    </label>
+    <p id="keyHint" class="hint"></p>
+
+    <div class="buttons">
+      <button id="encryptBtn">Encrypt</button>
+      <button id="decryptBtn">Decrypt</button>
+    </div>
+
+    <label>Output
+      <textarea id="outputText" rows="4" readonly></textarea>
+    </label>
+  </main>
+
+  <script src="algorithms/caesar.js"></script>
+  <script src="algorithms/columnar.js"></script>
+  <script src="algorithms/hill.js"></script>
+  <script src="algorithms/otp.js"></script>
+  <script src="algorithms/playfair.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
