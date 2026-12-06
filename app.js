@@ -31,7 +31,7 @@ document.getElementById('encryptBtn').addEventListener('click', () => {
   try {
     document.getElementById('outputText').value = getAlgorithm().encrypt(text, key);
   } catch (e) {
-    document.getElementById('outputText').value = 'Error: ' + e.message;
+    alert('Error: ' + e.message);
   }
 });
 
@@ -41,7 +41,7 @@ document.getElementById('decryptBtn').addEventListener('click', () => {
   try {
     document.getElementById('outputText').value = getAlgorithm().decrypt(text, key);
   } catch (e) {
-    document.getElementById('outputText').value = 'Error: ' + e.message;
+    alert('Error: ' + e.message);
   }
 });
 
