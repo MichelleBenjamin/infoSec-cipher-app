@@ -1,20 +1,21 @@
-
 // Helper functions for Playfair
-function toLowerCase(plain) { return plain.toLowerCase(); }
-function removeSpaces(plain) { return plain.replace(/\s/g, ''); }
-
 function generateKeyTable(key, keyT) {
     let hash = Array(26).fill(0);
-    for (let i = 0; i < key.length; i++) {
-        if (key[i] !== 'j') hash[key.charCodeAt(i) - 97] = 2;
+    let lowerKey = key.toLowerCase().replace(/j/g, 'i');
+    
+    for (let i = 0; i < lowerKey.length; i++) {
+        if (lowerKey.charCodeAt(i) >= 97 && lowerKey.charCodeAt(i) <= 122) {
+            hash[lowerKey.charCodeAt(i) - 97] = 2;
+        }
     }
-    hash['j'.charCodeAt(0) - 97] = 1;
+    hash['j'.charCodeAt(0) - 97] = 1; // Skip 'j'
 
     let i = 0, j = 0;
-    for (let k = 0; k < key.length; k++) {
-        if (hash[key.charCodeAt(k) - 97] === 2) {
-            hash[key.charCodeAt(k) - 97] -= 1;
-            keyT[i][j++] = key[k];
+    for (let k = 0; k < lowerKey.length; k++) {
+        let charCode = lowerKey.charCodeAt(k);
+        if (charCode >= 97 && charCode <= 122 && hash[charCode - 97] === 2) {
+            hash[charCode - 97] -= 1;
+            keyT[i][j++] = lowerKey[k];
             if (j === 5) { i++; j = 0; }
         }
     }
@@ -38,21 +39,27 @@ function search(keyT, a, b, arr) {
 }
 
 function prepare(str) {
-    if (str.length % 2 !== 0) str += 'z';
-    return str;
+    let result = "";
+    for (let i = 0; i < str.length; i++) {
+        result += str[i];
+        if (i < str.length - 1 && str[i] === str[i+1]) {
+            result += 'x'; // Insert 'x' between double letters
+        }
+    }
+    if (result.length % 2 !== 0) result += 'x'; // Add 'x' if odd length
+    return result;
 }
 
-// Connect to website
 const Playfair = {
     encrypt(plaintext, key) {
         if (!key.trim()) throw new Error("Key required");
         
-        let str = removeSpaces(toLowerCase(plaintext));
+        let str = plaintext.toLowerCase().replace(/[^a-z]/g, '').replace(/j/g, 'i');
         if (str.length === 0) return "";
         
         str = prepare(str);
         let keyT = Array.from({ length: 5 }, () => Array(5));
-        generateKeyTable(removeSpaces(toLowerCase(key)), keyT);
+        generateKeyTable(key.replace(/[^a-zA-Z]/g, ''), keyT);
 
         let arr = Array(4);
         let result = str.split('');
@@ -70,17 +77,18 @@ const Playfair = {
                 result[i + 1] = keyT[arr[2]][arr[1]];
             }
         }
-        return result.join('').toUpperCase(); // Return uppercase for display
+        return result.join('').toUpperCase();
     },
 
     decrypt(ciphertext, key) {
         if (!key.trim()) throw new Error("Key required");
         
-        let str = removeSpaces(toLowerCase(ciphertext));
+        let str = ciphertext.toLowerCase().replace(/[^a-z]/g, '').replace(/j/g, 'i');
         if (str.length === 0) return "";
+        if (str.length % 2 !== 0) str += 'x'; // Ensure even length
 
         let keyT = Array.from({ length: 5 }, () => Array(5));
-        generateKeyTable(removeSpaces(toLowerCase(key)), keyT);
+        generateKeyTable(key.replace(/[^a-zA-Z]/g, ''), keyT);
 
         let arr = Array(4);
         let result = str.split('');
@@ -93,7 +101,7 @@ const Playfair = {
             } else if (arr[1] === arr[3]) { // Same col (shift up)
                 result[i] = keyT[(arr[0] - 1 + 5) % 5][arr[1]];
                 result[i + 1] = keyT[(arr[2] - 1 + 5) % 5][arr[1]];
-            } else { // Rectangle (same as encrypt)
+            } else { // Rectangle
                 result[i] = keyT[arr[0]][arr[3]];
                 result[i + 1] = keyT[arr[2]][arr[1]];
             }
@@ -101,3 +109,4 @@ const Playfair = {
         return result.join('').toUpperCase();
     }
 };
+
